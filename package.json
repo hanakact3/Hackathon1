@@ -1,0 +1,13 @@
+{
+  "name": "snapinvoice",
+  "version": "1.0.0",
+  "description": "Mobile invoicing for wedding photographers with Stripe payments",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "stripe": "^17.7.0"
+  }
+}

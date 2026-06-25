@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Quote — Matthew's Photography</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="client-page">
+  <div class="app client-app">
+    <div id="quote-loading" class="card result-page">
+      <p>Loading your quote...</p>
+    </div>
+    <div id="quote-content" class="hidden">
+      <div class="invoice-preview" id="quote-preview"></div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Cancellation Policy</h3>
+        <ul class="policy-list" id="quote-policy"></ul>
+      </div>
+      <button type="button" id="accept-quote-btn" class="btn btn-stripe" style="margin-top:1rem">
+        Accept & Pay Deposit 💳
+      </button>
+      <p class="text-muted" style="text-align:center;font-size:0.8rem;margin-top:0.75rem" id="quote-valid-note"></p>
+    </div>
+    <div id="quote-error" class="card result-page hidden">
+      <div class="result-icon cancel">⚠️</div>
+      <h2>Quote Unavailable</h2>
+      <p id="error-msg"></p>
+    </div>
+  </div>
+  <script>
+    const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+    const fmtDate = (d) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(d + 'T12:00:00'));
+
+    async function loadQuote() {
+      const id = new URLSearchParams(location.search).get('id');
+      if (!id) return showError('Invalid quote link');
+
+      try {
+        const res = await fetch(`/api/quotes/${id}`);
+        const quote = await res.json();
+        if (!res.ok) return showError(quote.error);
+
+        if (quote.status === 'accepted') {
+          return showError('This quote has already been accepted. Check your email for booking details.');
+        }
+        if (quote.status === 'expired' || new Date(quote.validUntil) < new Date()) {
+          return showError('This quote has expired. Please contact Matthew for a new quote.');
+        }
+
+        document.getElementById('quote-loading').classList.add('hidden');
+        document.getElementById('quote-content').classList.remove('hidden');
+
+        document.getElementById('quote-preview').innerHTML = `
+          <div class="invoice-header">
+            <div><div class="invoice-brand">📸 Matthew's Wedding Photography</div></div>
+            <div class="invoice-meta"><strong>${quote.number}</strong>Valid until ${fmtDate(quote.validUntil)}</div>
+          </div>
+          <div class="invoice-client"><h3>Prepared for</h3><p>${quote.clientName}</p></div>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem">Wedding: ${fmtDate(quote.weddingDate)}</div>
+          <div class="invoice-line"><span>${quote.service}</span><span>${fmt(quote.amount)}</span></div>
+          <div class="invoice-line"><span>Deposit (${quote.depositPercent}%)</span><span>${fmt(quote.depositAmount)}</span></div>
+          <div class="invoice-line"><span>Balance (due later)</span><span>${fmt(quote.balanceAmount)}</span></div>
+          <div class="invoice-total"><span>Due today</span><span>${fmt(quote.depositAmount)}</span></div>
+          ${quote.notes ? `<div class="invoice-notes">${quote.notes}</div>` : ''}
+        `;
+
+        const p = quote.cancellationPolicy;
+        document.getElementById('quote-policy').innerHTML = `
+          <li>≥${p.fullRefundDays} days: 100% refund</li>
+          <li>${p.partialRefundDays}–${p.fullRefundDays} days: ${p.partialRefundPercent}% refund</li>
+          <li>&lt;${p.partialRefundDays} days: deposit non-refundable</li>
+        `;
+        document.getElementById('quote-valid-note').textContent = `Secure payment via Stripe · Quote ${quote.number}`;
+
+        document.getElementById('accept-quote-btn').onclick = async () => {
+          const btn = document.getElementById('accept-quote-btn');
+          btn.disabled = true;
+          btn.textContent = 'Creating payment link...';
+          const payRes = await fetch(`/api/quotes/${id}/accept`, { method: 'POST' });
+          const data = await payRes.json();
+          if (payRes.ok && data.url) {
+            window.location.href = data.url;
+          } else {
+            btn.disabled = false;
+            btn.textContent = 'Accept & Pay Deposit 💳';
+            alert(data.error || 'Payment error');
+          }
+        };
+      } catch {
+        showError('Could not load quote. Is the server running?');
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('quote-loading').classList.add('hidden');
+      document.getElementById('quote-error').classList.remove('hidden');
+      document.getElementById('error-msg').textContent = msg;
+    }
+
+    loadQuote();
+  </script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>SnapInvoice + Hermes — Matt's Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">📸</span>
+        <div>
+          <h1>SnapInvoice</h1>
+          <p class="tagline">Powered by Hermes AI</p>
+        </div>
+      </div>
+      <p class="header-note" id="business-name">Matthew's Wedding Photography</p>
+    </header>
+
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card"><span class="stat-value" id="stat-inbox">0</span><span class="stat-label">Hermes</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-bookings">0</span><span class="stat-label">Bookings</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-revenue">$0</span><span class="stat-label">Collected</span></div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="hermes" role="tab">Hermes <span id="hermes-badge" class="tab-badge">0</span></button>
+      <button class="tab" data-tab="bookings" role="tab">Bookings</button>
+      <button class="tab" data-tab="quotes" role="tab">Quotes</button>
+      <button class="tab" data-tab="invoice" role="tab">Invoice</button>
+      <button class="tab" data-tab="calendar" role="tab">Calendar</button>
+      <button class="tab" data-tab="settings" role="tab">Settings</button>
+    </nav>
+
+    <main>
+      <!-- HERMES AI -->
+      <section id="tab-hermes" class="tab-panel active">
+        <div class="card hermes-header">
+          <div class="hermes-brand">
+            <span class="hermes-icon">✉️🤖</span>
+            <div>
+              <h2>Hermes AI Inbox</h2>
+              <p class="text-muted">Client emails parsed · quotes drafted · Matt notified</p>
+            </div>
+          </div>
+          <button type="button" id="seed-demo-btn" class="btn btn-secondary btn-sm">Load demo email</button>
+        </div>
+        <ul id="hermes-list" class="hermes-list"></ul>
+        <div id="hermes-empty" class="empty-state">
+          <span>📭</span>
+          <p>No client emails yet</p>
+          <a href="book.html" class="link-btn">Share booking link with clients →</a>
+        </div>
+        <div id="hermes-detail" class="card hermes-detail hidden"></div>
+      </section>
+
+      <!-- BOOKINGS -->
+      <section id="tab-bookings" class="tab-panel">
+        <div class="card">
+          <h2>Active Bookings</h2>
+          <ul id="bookings-list" class="history-list"></ul>
+          <div id="bookings-empty" class="empty-state hidden"><span>📅</span><p>No bookings yet</p></div>
+        </div>
+      </section>
+
+      <!-- QUOTES -->
+      <section id="tab-quotes" class="tab-panel">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Presupuestos / Quotes</h2>
+            <button type="button" id="new-quote-btn" class="btn btn-primary btn-sm">+ New Quote</button>
+          </div>
+          <ul id="quotes-list" class="history-list"></ul>
+          <div id="quotes-empty" class="empty-state hidden"><span>📋</span><p>No quotes yet</p></div>
+        </div>
+      </section>
+
+      <!-- INVOICE (quick field invoice) -->
+      <section id="tab-invoice" class="tab-panel">
+        <form id="invoice-form" class="card">
+          <h2>Quick Invoice</h2>
+          <p class="text-muted section-desc">Send a payment link instantly from the field</p>
+          <div class="form-group">
+            <label for="client-name">Client name</label>
+            <input type="text" id="client-name" placeholder="Sarah & James" required>
+          </div>
+          <div class="form-group">
+            <label for="client-email">Client email</label>
+            <input type="email" id="client-email" placeholder="sarah.james@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="wedding-date">Wedding date</label>
+            <input type="date" id="wedding-date" required>
+          </div>
+          <div class="form-group">
+            <label for="package">Package</label>
+            <select id="package" required>
+              <option value="">Select package</option>
+              <option value="800|Engagement Session">Engagement — $800</option>
+              <option value="3500|Full Wedding Day Coverage">Full Wedding — $3,500</option>
+              <option value="4500|Wedding + Premium Album">Wedding + Album — $4,500</option>
+              <option value="600|Extra Hour">Extra Hour — $600</option>
+              <option value="custom|Custom Service">Custom amount</option>
+            </select>
+          </div>
+          <div class="form-group hidden" id="custom-amount-group">
+            <label for="custom-amount">Custom amount ($)</label>
+            <input type="number" id="custom-amount" min="1" step="0.01">
+          </div>
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" rows="2" placeholder="50% deposit due within 7 days"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Preview & Send</button>
+        </form>
+        <div class="card" style="margin-top:1rem">
+          <h2>Sent Invoices</h2>
+          <ul id="invoice-history" class="history-list"></ul>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section id="tab-calendar" class="tab-panel">
+        <div class="card">
+          <h2>Availability</h2>
+          <p class="text-muted section-desc">Booked dates are auto-blocked when deposits are paid</p>
+          <div class="form-group">
+            <label for="block-date">Block a date (vacation / personal)</label>
+            <div class="inline-row">
+              <input type="date" id="block-date">
+              <button type="button" id="block-date-btn" class="btn btn-secondary btn-sm">Block</button>
+            </div>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <h3 class="subheading">Legend</h3>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-booked"></span> Booked</span>
+            <span class="legend-item"><span class="dot dot-blocked"></span> Blocked</span>
+            <span class="legend-item"><span class="dot dot-free"></span> Available</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <form id="settings-form" class="card">
+          <h2>Business Settings</h2>
+          <div class="form-group">
+            <label for="deposit-percent">Deposit % (on booking)</label>
+            <input type="number" id="deposit-percent" min="10" max="100" value="30">
+          </div>
+          <h3 class="subheading">Cancellation Policy</h3>
+          <div class="form-group">
+            <label for="full-refund-days">Full refund if cancelled ≥ (days before event)</label>
+            <input type="number" id="full-refund-days" min="1" value="90">
+          </div>
+          <div class="form-group">
+            <label for="partial-refund-days">Partial refund window starts at (days)</label>
+            <input type="number" id="partial-refund-days" min="1" value="30">
+          </div>
+          <div class="form-group">
+            <label for="partial-refund-percent">Partial refund %</label>
+            <input type="number" id="partial-refund-percent" min="0" max="100" value="50">
+          </div>
+          <div class="form-group">
+            <label for="min-cancel-days">Minimum cancellation notice (days)</label>
+            <input type="number" id="min-cancel-days" min="0" value="7">
+          </div>
+          <div class="form-group">
+            <label for="quote-valid-days">Quote valid for (days)</label>
+            <input type="number" id="quote-valid-days" min="1" value="14">
+          </div>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </form>
+        <div class="card" style="margin-top:1rem">
+          <h2>Client Booking Link</h2>
+          <p class="text-muted">Share this with couples — they inquire, Hermes notifies you</p>
+          <div class="share-link" id="booking-link"></div>
+          <button type="button" id="copy-link-btn" class="btn btn-secondary btn-sm" style="margin-top:0.75rem">Copy link</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Invoice preview modal -->
+    <div id="preview-modal" class="modal hidden">
+      <div class="modal-backdrop" data-close></div>
+      <div class="modal-content">
+        <div class="invoice-preview" id="invoice-preview"></div>
+        <div class="modal-actions modal-actions-stack">
+          <button type="button" id="pay-now-btn" class="btn btn-stripe">Pay with Stripe 💳</button>
+          <div class="modal-actions-row">
+            <button type="button" class="btn btn-secondary" data-close>Back</button>
+            <button type="button" id="send-invoice-btn" class="btn btn-primary">Send Invoice ✉️</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New quote modal -->
+    <div id="quote-modal" class="modal hidden">
+      <div class="modal-backdrop" data-close-quote></div>
+      <div class="modal-content">
+        <h2>New Quote</h2>
+        <form id="quote-form">
+          <div class="form-group">
+            <label>Client name</label>
+            <input type="text" id="q-name" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="q-email" required>
+          </div>
+          <div class="form-group">
+            <label>Wedding date</label>
+            <input type="date" id="q-date" required>
+          </div>
+          <div class="form-group">
+            <label>Package</label>
+            <select id="q-package" required>
+              <option value="engagement">Engagement — $800</option>
+              <option value="wedding" selected>Full Wedding — $3,500</option>
+              <option value="album">Wedding + Album — $4,500</option>
+              <option value="extra">Extra Hour — $600</option>
+            </select>
+          </div>
+          <div class="modal-actions-row">
+            <button type="button" class="btn btn-secondary" data-close-quote>Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Quote</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

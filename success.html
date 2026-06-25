@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Successful — SnapInvoice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <div class="card result-page">
+      <div class="result-icon success">✅</div>
+      <h1 id="result-title">Payment Successful!</h1>
+      <p id="result-message">Confirming payment with Stripe...</p>
+      <a href="index.html" class="btn btn-primary" id="back-btn" style="display:none;margin-top:1rem">Back to Dashboard</a>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = 'snapinvoice-local-invoices';
+
+    async function confirmPayment() {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get('session_id');
+      const invoiceId = params.get('invoice_id');
+      const quoteId = params.get('quote_id');
+      const bookingId = params.get('booking_id');
+      const type = params.get('type');
+      const message = document.getElementById('result-message');
+      const title = document.getElementById('result-title');
+      const backBtn = document.getElementById('back-btn');
+
+      if (!sessionId) {
+        message.textContent = 'Missing payment session.';
+        backBtn.style.display = 'inline-flex';
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/session-status/${sessionId}`);
+        const data = await res.json();
+
+        if (data.paid) {
+          if (type === 'deposit' && quoteId) {
+            title.textContent = 'Deposit Received!';
+            message.textContent = 'Your date is secured! Matthew will be in touch with next steps. Balance is due 14 days before the wedding.';
+            backBtn.href = 'book.html';
+            backBtn.textContent = 'Done';
+          } else if (type === 'balance') {
+            title.textContent = 'Balance Paid!';
+            message.textContent = 'You\'re all set! Full payment received. See you on the big day!';
+            backBtn.href = 'book.html';
+          } else if (invoiceId) {
+            const invoices = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const inv = invoices.find((i) => i.id === invoiceId);
+            if (inv) {
+              inv.status = 'paid';
+              inv.paidAt = new Date().toISOString();
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices));
+            }
+            message.textContent = 'Thank you! Payment received. Matthew has been notified.';
+          } else {
+            message.textContent = 'Thank you! Your payment was received.';
+          }
+        } else {
+          message.textContent = 'Payment is still processing.';
+        }
+      } catch {
+        message.textContent = 'Payment received! Thank you.';
+      }
+
+      backBtn.style.display = 'inline-flex';
+    }
+
+    confirmPayment();
+  </script>
+</body>
+</html>

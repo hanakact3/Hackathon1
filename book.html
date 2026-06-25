@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Matthew — Wedding Photography</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="client-page">
+  <div class="app client-app">
+    <header class="client-hero">
+      <span class="hero-icon">📸</span>
+      <h1>Matthew's Wedding Photography</h1>
+      <p>Capture your day. Book in minutes, pay securely online.</p>
+    </header>
+
+    <section class="card packages-card">
+      <h2>Packages</h2>
+      <div class="package-grid">
+        <label class="package-option">
+          <input type="radio" name="pkg" value="engagement">
+          <div class="package-box">
+            <strong>Engagement</strong>
+            <span class="pkg-price">$800</span>
+            <small>1-hour session</small>
+          </div>
+        </label>
+        <label class="package-option">
+          <input type="radio" name="pkg" value="wedding" checked>
+          <div class="package-box">
+            <strong>Full Wedding</strong>
+            <span class="pkg-price">$3,500</span>
+            <small>Full day coverage</small>
+          </div>
+        </label>
+        <label class="package-option">
+          <input type="radio" name="pkg" value="album">
+          <div class="package-box">
+            <strong>Wedding + Album</strong>
+            <span class="pkg-price">$4,500</span>
+            <small>Premium album included</small>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <form id="inquiry-form" class="card">
+      <h2>Check Availability & Inquire</h2>
+      <div class="form-group">
+        <label for="in-name">Your name</label>
+        <input type="text" id="in-name" placeholder="Sarah & James" required>
+      </div>
+      <div class="form-group">
+        <label for="in-email">Email</label>
+        <input type="email" id="in-email" placeholder="you@email.com" required>
+      </div>
+      <div class="form-group">
+        <label for="in-date">Wedding date</label>
+        <input type="date" id="in-date" required>
+        <p id="date-status" class="date-status hidden"></p>
+      </div>
+      <div class="form-group">
+        <label for="in-message">Tell Matthew about your day</label>
+        <textarea id="in-message" rows="4" required placeholder="We're planning a garden wedding in Toronto..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" id="submit-inquiry">Send Inquiry</button>
+    </form>
+
+    <section class="card policy-card">
+      <h3>Cancellation Policy</h3>
+      <ul class="policy-list" id="policy-list">
+        <li>≥90 days before: 100% refund</li>
+        <li>30–90 days: 50% refund</li>
+        <li>&lt;30 days: deposit non-refundable</li>
+      </ul>
+      <p class="text-muted" style="font-size:0.8rem;margin-top:0.5rem">30% deposit required to secure your date. Balance due 14 days before the wedding.</p>
+    </section>
+
+    <div id="success-card" class="card result-page hidden">
+      <div class="result-icon success">✅</div>
+      <h2>Inquiry Sent!</h2>
+      <p id="success-msg">Matthew will review your message and send a quote within 24 hours.</p>
+    </div>
+  </div>
+  <script src="book.js"></script>
+</body>
+</html>
