@@ -22,6 +22,22 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
+// Root and friendly URLs (needed for Vercel serverless)
+app.get('/', (_req, res) => res.redirect('/index.html'));
+app.get('/book', (_req, res) => res.redirect('/book.html'));
+
+['index', 'book', 'quote', 'success', 'cancel'].forEach((page) => {
+  app.get(`/${page}.html`, (_req, res) => {
+    res.sendFile(path.join(__dirname, `${page}.html`));
+  });
+});
+
+['styles.css', 'app.js', 'book.js'].forEach((file) => {
+  app.get(`/${file}`, (_req, res) => {
+    res.sendFile(path.join(__dirname, file));
+  });
+});
+
 function requireStripe(_req, res, next) {
   if (!stripe) {
     return res.status(503).json({
